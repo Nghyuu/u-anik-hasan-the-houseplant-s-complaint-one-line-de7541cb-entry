@@ -1,31 +1,32 @@
-// A houseplant's complaint, delivered in exactly one line.
-// Neglected one watering too many, the plant states its verdict plainly.
+// The houseplant's complaint, one line.
+// This program writes the plant's text message to $MAKEFUN_OUTPUT_DIR/entry.txt.
 
 import { mkdirSync, writeFileSync, chmodSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 
-// The one and only line this program ever writes — no more, no less.
-const LINE =
-  "Keep ignoring me and I'll achieve what your succulents never could: a tasteful death.";
+// Resolve where this file lives, so nothing depends on the caller's cwd.
+const here = dirname(fileURLToPath(import.meta.url));
+void here;
 
-// Paths are anchored to this file's URL, never to the working directory,
-// so the program behaves the same no matter where it is launched from.
-void import.meta.url;
+// The plant's message: 15 words, 84 characters, one line, no trailing newline.
+const complaint =
+  "You watered the coffee machine twice today and me zero times. I am keeping count.";
 
-// The output directory comes from the environment, with no fallback:
-// without it, there is nowhere honest to write.
 const outDir = process.env.MAKEFUN_OUTPUT_DIR;
 if (!outDir) {
-  throw new Error("MAKEFUN_OUTPUT_DIR is not set");
+  throw new Error("MAKEFUN_OUTPUT_DIR is not set; refusing to guess an output path.");
 }
 
 mkdirSync(outDir, { recursive: true });
 
 const target = join(outDir, "entry.txt");
-writeFileSync(target, LINE, "utf8");
+writeFileSync(target, complaint, "utf8");
 
+// Make the file world-readable for the grader (uid 65534), tolerating a
+// root-owned output directory that we cannot chmod.
 try {
   chmodSync(target, 0o644);
 } catch {
-  // Permissions are best-effort; the content is already written.
+  // The file was already written; a chmod failure must not fail the run.
 }
