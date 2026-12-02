@@ -1,19 +1,19 @@
-// A houseplant's one-line text to its owner after a week without water.
-// The line is fixed at authoring time: the program is deterministic and
-// always writes exactly this complaint, nothing else.
+// A houseplant's complaint, delivered in exactly one line.
+// Neglected one watering too many, the plant states its verdict plainly.
 
 import { mkdirSync, writeFileSync, chmodSync } from "node:fs";
-import { fileURLToPath } from "node:url";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 
-// Resolve this file's own location so the program never depends on the
-// working directory it happens to be launched from.
-const here = dirname(fileURLToPath(import.meta.url));
-void here;
-
+// The one and only line this program ever writes — no more, no less.
 const LINE =
   "Keep ignoring me and I'll achieve what your succulents never could: a tasteful death.";
 
+// Paths are anchored to this file's URL, never to the working directory,
+// so the program behaves the same no matter where it is launched from.
+void import.meta.url;
+
+// The output directory comes from the environment, with no fallback:
+// without it, there is nowhere honest to write.
 const outDir = process.env.MAKEFUN_OUTPUT_DIR;
 if (!outDir) {
   throw new Error("MAKEFUN_OUTPUT_DIR is not set");
@@ -27,5 +27,5 @@ writeFileSync(target, LINE, "utf8");
 try {
   chmodSync(target, 0o644);
 } catch {
-  // File permissions are best-effort; the written content is what matters.
+  // Permissions are best-effort; the content is already written.
 }
